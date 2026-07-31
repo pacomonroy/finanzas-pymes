@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Grace Flujo | Finanzas Pymes</title>
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6f8f2">
+    <link rel="icon" href="assets/grace-inteligencia-financiera.jpeg">
+    <link rel="stylesheet" href="styles.css?v=light-1">
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Saltar al contenido</a>
+    <header class="app-header">
+      <div class="brand-lockup">
+        <img
+          src="assets/grace-inteligencia-financiera.jpeg"
+          alt="Grace Inteligencia Financiera"
+          class="brand-logo"
+          width="1377"
+          height="344"
+          decoding="async"
+          fetchpriority="high"
+        >
+        <div>
+          <p class="header-kicker">Piloto financiero</p>
+          <h1>Flujo efectivo semanal</h1>
+          <p class="header-note">Una vista clara para decidir cobranza, compromisos y reservas.</p>
+        </div>
+      </div>
+      <div class="header-actions" role="group" aria-label="Acciones del flujo">
+        <button class="button ghost" id="resetButton" type="button">Restaurar demo</button>
+        <button class="button primary" id="exportButton" type="button">Exportar CSV</button>
+      </div>
+    </header>
+
+    <main class="app-shell" id="content" tabindex="-1">
+      <section class="summary-grid" aria-labelledby="summaryTitle">
+        <h2 class="visually-hidden" id="summaryTitle">Resumen de flujo efectivo</h2>
+        <article class="metric metric-primary">
+          <span class="metric-label">Saldo final proyectado</span>
+          <strong id="finalBalance" aria-live="polite">$0</strong>
+          <small id="finalBalanceHint">Calculado con ingresos esperados.</small>
+        </article>
+        <article class="metric metric-risk">
+          <span class="metric-label">Semana critica</span>
+          <strong id="riskWeek" aria-live="polite">Sin riesgo</strong>
+          <small id="riskWeekHint">Basado en saldo confirmado.</small>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Liquidez requerida</span>
+          <strong id="cashNeeded" aria-live="polite">$0</strong>
+          <small>Capital minimo para no caer debajo de cero.</small>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Cobranza confirmada</span>
+          <strong id="confirmedIncome">$0</strong>
+          <small>Pagos realmente asegurados en el periodo.</small>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Gastos acumulados</span>
+          <strong id="totalExpenses">$0</strong>
+          <small>Gastos fijos y variables capturados.</small>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <section class="panel projection-panel" aria-labelledby="projectionTitle">
+          <form class="flow-form" id="flowForm" action="#" method="post" autocomplete="off">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">Planeacion operativa</p>
+                <h2 id="projectionTitle">Proyeccion semanal</h2>
+                <p class="panel-note">Los ingresos se alimentan desde el registro individual.</p>
+              </div>
+              <label class="starting-cash" for="startingCash">
+                Saldo inicial
+                <input id="startingCash" name="startingCash" type="number" inputmode="decimal" enterkeyhint="done" min="0" step="1">
+              </label>
+            </div>
+
+            <fieldset class="projection-fieldset">
+              <legend class="visually-hidden">Semanas proyectadas</legend>
+              <p class="visually-hidden" id="projectionHelp">La tabla calcula el saldo proyectado y el estado de liquidez por semana.</p>
+              <div class="table-wrap">
+                <table aria-describedby="projectionHelp">
+                  <caption class="visually-hidden">Proyeccion semanal de flujo efectivo</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Semana</th>
+                      <th scope="col">Ingresos esperados</th>
+                      <th scope="col">Cobranza confirmada</th>
+                      <th scope="col">Gastos</th>
+                      <th scope="col">Compromisos</th>
+                      <th scope="col">Reserva anticipos</th>
+                      <th scope="col">Saldo proyectado</th>
+                      <th scope="col">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="projectionRows"></tbody>
+                </table>
+              </div>
+            </fieldset>
+
+            <button class="button secondary add-week" id="addWeekButton" type="button">Agregar semana</button>
+          </form>
+        </section>
+
+        <aside class="panel insight-panel" aria-labelledby="insightTitle">
+          <p class="panel-kicker">Diagnostico rapido</p>
+          <h2 id="insightTitle">Lectura ejecutiva</h2>
+          <ul class="insight-list" id="insightList"></ul>
+
+          <div class="rule-block">
+            <h3>Reglas MVP</h3>
+            <ul>
+              <li>El flujo se proyecta por semana.</li>
+              <li>La cobranza confirmada mide riesgo real de liquidez.</li>
+              <li>Las reservas separan anticipos que financian trabajo futuro.</li>
+              <li>Los datos se guardan solo en este navegador.</li>
+            </ul>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel income-panel" aria-labelledby="incomeTitle">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Registro operativo</p>
+            <h2 id="incomeTitle">Ingresos individuales</h2>
+            <p class="panel-note" id="incomeHelp">Captura cada cita, cliente o cobro. Los ingresos confirmados alimentan tambien la cobranza.</p>
+          </div>
+          <div class="income-actions">
+            <span id="incomeSummary" aria-live="polite">0 ingresos activos, 0 cancelados.</span>
+            <button class="button secondary" id="addIncomeButton" type="button">Agregar ingreso</button>
+          </div>
+        </div>
+
+        <div class="table-wrap income-table-wrap">
+          <table aria-describedby="incomeHelp">
+            <caption class="visually-hidden">Registro individual de ingresos</caption>
+            <thead>
+              <tr>
+                <th scope="col">Semana</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Cliente / paciente</th>
+                <th scope="col">Concepto</th>
+                <th scope="col">Monto</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Lectura</th>
+              </tr>
+            </thead>
+            <tbody id="incomeRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel income-panel" aria-labelledby="expenseTitle">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Control de egresos</p>
+            <h2 id="expenseTitle">Gastos</h2>
+            <p class="panel-note" id="expenseHelp">Captura gastos fijos o variables. Cada registro descuenta liquidez en su semana.</p>
+          </div>
+          <div class="income-actions">
+            <span id="expenseSummary" aria-live="polite">0 gastos registrados.</span>
+            <button class="button secondary" id="addExpenseButton" type="button">Agregar gasto</button>
+          </div>
+        </div>
+
+        <div class="table-wrap income-table-wrap">
+          <table aria-describedby="expenseHelp">
+            <caption class="visually-hidden">Registro individual de gastos</caption>
+            <thead>
+              <tr>
+                <th scope="col">Semana</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Concepto</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Monto</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Lectura</th>
+              </tr>
+            </thead>
+            <tbody id="expenseRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel report-panel" aria-labelledby="reportTitle">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Reportes</p>
+            <h2 id="reportTitle">Balance de flujo</h2>
+            <p class="panel-note" id="reportHelp">Compara cobranza confirmada contra gastos, compromisos y reservas por semana o mes.</p>
+          </div>
+          <fieldset class="segmented" id="reportMode" aria-label="Periodo de reporte">
+            <label>
+              <input type="radio" name="reportMode" value="weekly" checked>
+              Semanal
+            </label>
+            <label>
+              <input type="radio" name="reportMode" value="monthly">
+              Mensual
+            </label>
+          </fieldset>
+        </div>
+
+        <div class="table-wrap">
+          <table aria-describedby="reportHelp">
+            <caption class="visually-hidden">Balance de flujo por periodo</caption>
+            <thead>
+              <tr>
+                <th scope="col">Periodo</th>
+                <th scope="col">Cobranza</th>
+                <th scope="col">Gastos</th>
+                <th scope="col">Equilibrio</th>
+                <th scope="col">Balance</th>
+                <th scope="col">Brecha</th>
+              </tr>
+            </thead>
+            <tbody id="balanceRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="visually-hidden" id="flowLiveStatus" aria-live="polite"></div>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
